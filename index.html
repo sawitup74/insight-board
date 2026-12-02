@@ -119,6 +119,18 @@ let intro='<p>Five original stills used on copycat product pages, with dated sou
 if(E.updated_ct)intro+='<p class="muted">Updated '+esc(E.updated_ct)+'.</p>';
 if(pg.wayback_url||pg.url)intro+='<p>Original product page'+(pg.capture_ct?' (saved '+esc(pg.capture_ct)+')':'')+': '+(pg.wayback_url?'<a href="'+esc(pg.wayback_url)+'" target="_blank" rel="noopener">archive.org copy</a> · ':'')+(pg.url?'<a href="'+esc(pg.url)+'" target="_blank" rel="noopener">live URL</a>':'')+'</p>';
 h+=card('Copyright evidence',intro);
+const ST=E.source_trace;
+if(ST){const lk=u=>u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(u)+'</a>':'';
+let sb='';if(ST.summary)sb+='<p>'+esc(ST.summary)+'</p>';if(ST.updated_ct)sb+='<p class="muted">Updated '+esc(ST.updated_ct)+'.</p>';
+(ST.sources||[]).forEach((x,i)=>{sb+='<div style="border-top:1px solid #ddd;padding-top:8px;margin-top:8px"><p><b>'+(i+1)+'. '+esc(x.name||'')+'</b>'+(x.type?' <span class="muted">('+esc(x.type)+')</span>':'')+'</p>'+
+(x.store_id?'<p>ID: '+esc(x.store_id)+'</p>':'')+(x.url?'<p>Link: '+lk(x.url)+'</p>':'')+(x.evidence?'<p>'+esc(x.evidence)+'</p>':'')+
+(x.takedown?'<p>Takedown: '+esc(x.takedown)+(x.takedown_url?' '+lk(x.takedown_url):'')+'</p>':'')+'</div>'});
+h+=card('Sources / operators: where the photos come from',sb);
+const ops=ST.operators||[];
+if(ops.length){let ob='';ops.forEach(o=>{ob+='<div style="border-top:1px solid #ddd;padding-top:8px;margin-top:8px"><p><b>'+esc(o.group||'')+'</b></p>'+((o.stores||[]).length?'<p>Stores: '+(o.stores||[]).map(esc).join(', ')+'</p>':'')+(o.proof?'<p>Proof: '+esc(o.proof)+'</p>':'')+(o.takedown?'<p>Takedown: '+esc(o.takedown)+'</p>':'')+'</div>'});
+h+=card('Sources / operators: stores that share an operator',ob);}
+let nb='';if((ST.not_found||[]).length)nb+='<ul>'+ST.not_found.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>';if(ST.new_evidence_note)nb+='<p>'+esc(ST.new_evidence_note)+'</p>';
+if(nb)h+=card('Sources / operators: not found and new leads',nb);}
 if(pages.length){
 h+=card('Copycat pages and tickets',tbl(pages,[
 ['Store','store'],
