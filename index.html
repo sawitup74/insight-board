@@ -131,6 +131,7 @@ h+=card('Copycat pages and tickets',tbl(pages,[
 let b='';
 if(im.thumb)b+='<p><img src="'+im.thumb+'" alt="" style="max-width:100%;height:auto;border:1px solid #ddd;border-radius:6px"></p>';
 if(im.shows)b+='<p>'+esc(im.shows)+'</p>';
+if(im.scene_statement)b+='<p>'+esc(im.scene_statement)+'</p>';
 if(im.infringing_url)b+='<p>Copycat file: <a href="'+esc(im.infringing_url)+'" target="_blank" rel="noopener">'+esc(im.infringing_url)+'</a></p>';
 if(pages.length)b+='<p>Used on: '+pages.map(p=>'<a href="'+esc(p.url)+'" target="_blank" rel="noopener">'+esc(p.store||p.url)+'</a>').join(', ')+'.</p>';
 const rows=[];
@@ -152,6 +153,8 @@ if(im.archive&&im.archive.page_url)b+='<p><a href="'+esc(im.archive.page_url)+'"
 if(im.video&&im.video.url)b+='<p><a href="'+esc(im.video.url)+'" target="_blank" rel="noopener">Open video</a></p>';
 h+=card('Image '+esc(String(im.id||''))+(im.shows?': '+esc(im.shows.split('.')[0]):''),b);
 });
+const vc=E.videos_checked||[];
+if(vc.length)h+=card('Videos checked for scene matches',tbl(vc,[['Video',r=>r.title||r.url||''],['Uploaded',r=>r.upload_datetime_ct||''],['Result',r=>r.result||'']]));
 }}
 
 $('#view').innerHTML=h;document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S=b.dataset.s;render()});document.querySelectorAll('[data-sb]').forEach(b=>b.onclick=()=>{SB=b.dataset.sb;render()});}
