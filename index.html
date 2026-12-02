@@ -51,7 +51,7 @@ nav button.on,.tabs button.on{background:#333;color:#fff}
 <footer>&copy; 2026 Notch Grill</footer>
 </div>
 <main><div id="app" hidden><p id="asof" class="muted"></p>
-<nav><button data-v="ov" class="on">Overview</button><button data-v="ps">Per site</button><button data-v="rf">Referring sites</button><button data-v="tr">Trends</button><button data-v="sb">Monthly sales behavior</button></nav>
+<nav><button data-v="ov" class="on">Overview</button><button data-v="ps">Per site</button><button data-v="rf">Referring sites</button><button data-v="tr">Trends</button><button data-v="sb">Monthly sales behavior</button><button data-v="ce">Copyright evidence</button></nav>
 <div id="view"></div></div></main>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -107,6 +107,51 @@ h+=card(esc(fl)+' forecast',tbl([
 {c:'Low',r:M.forecast_low},{c:'Base',r:M.forecast_base},{c:'High',r:M.forecast_high}
 ],[['Case','c'],['Revenue',r=>money(r.r),1]])+((dash(M.forecast_base_per_day)&&dash(M.goal_per_day))?'':
 '<p class="muted">Base '+money(M.forecast_base_per_day)+' per day vs '+money(M.goal_per_day)+' daily goal.</p>'));
+}}
+
+
+if(V=='ce'){const E=D.copyright_evidence;
+if(!E||!(E.images||[]).length)h=card('Copyright evidence','<p class="muted">No data yet</p>');
+else{
+const pages=E.copycat_pages||[];
+const pg=E.archive_product_page||{};
+let intro='<p>Five original stills used on copycat product pages, with dated sources. Add a new copycat by appending it to the evidence file and republishing.</p>';
+if(E.updated_ct)intro+='<p class="muted">Updated '+esc(E.updated_ct)+'.</p>';
+if(pg.wayback_url||pg.url)intro+='<p>Original product page'+(pg.capture_ct?' (saved '+esc(pg.capture_ct)+')':'')+': '+(pg.wayback_url?'<a href="'+esc(pg.wayback_url)+'" target="_blank" rel="noopener">archive.org copy</a> · ':'')+(pg.url?'<a href="'+esc(pg.url)+'" target="_blank" rel="noopener">live URL</a>':'')+'</p>';
+h+=card('Copyright evidence',intro);
+if(pages.length){
+h+=card('Copycat pages and tickets',tbl(pages,[
+['Store','store'],
+['Page',r=>r.url||'',0],
+['Trademark ticket','trademark_ticket'],
+['DMCA ticket','dmca_ticket']
+]));
+}
+(E.images||[]).forEach(im=>{
+let b='';
+if(im.thumb)b+='<p><img src="'+im.thumb+'" alt="" style="max-width:100%;height:auto;border:1px solid #ddd;border-radius:6px"></p>';
+if(im.shows)b+='<p>'+esc(im.shows)+'</p>';
+if(im.infringing_url)b+='<p>Copycat file: <a href="'+esc(im.infringing_url)+'" target="_blank" rel="noopener">'+esc(im.infringing_url)+'</a></p>';
+if(pages.length)b+='<p>Used on: '+pages.map(p=>'<a href="'+esc(p.url)+'" target="_blank" rel="noopener">'+esc(p.store||p.url)+'</a>').join(', ')+'.</p>';
+const rows=[];
+if(im.archive){
+const a=im.archive;
+rows.push({k:'archive.org',v:(a.match?a.match+'. ':'')+(a.capture_ct?'Captured '+a.capture_ct+'. ':'')});
+if(a.page_url)rows.push({k:'Archived page',v:a.page_url});
+if(a.image_url)rows.push({k:'Archived image',v:a.image_url});
+}
+if(im.video){
+const v=im.video;
+rows.push({k:'Video',v:[v.title,v.upload_datetime_ct,v.timestamp?(('Timestamp '+v.timestamp)+(v.timestamp_range?' ('+v.timestamp_range+')':'')):'',v.match,v.note].filter(Boolean).join('. ')});
+if(v.url)rows.push({k:'Video URL',v:v.url});
+}
+if(!im.archive&&!im.video)rows.push({k:'Source',v:'No verified archive.org or video match'});
+// linkify plain URLs in the table by rendering as text via esc in tbl — add explicit link lines
+b+=tbl(rows,[['','k'],['Source',r=>r.v]]);
+if(im.archive&&im.archive.page_url)b+='<p><a href="'+esc(im.archive.page_url)+'" target="_blank" rel="noopener">Open archived page</a>'+(im.archive.image_url?' · <a href="'+esc(im.archive.image_url)+'" target="_blank" rel="noopener">Open archived image</a>':'')+'</p>';
+if(im.video&&im.video.url)b+='<p><a href="'+esc(im.video.url)+'" target="_blank" rel="noopener">Open video</a></p>';
+h+=card('Image '+esc(String(im.id||''))+(im.shows?': '+esc(im.shows.split('.')[0]):''),b);
+});
 }}
 
 $('#view').innerHTML=h;document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S=b.dataset.s;render()});document.querySelectorAll('[data-sb]').forEach(b=>b.onclick=()=>{SB=b.dataset.sb;render()});}
